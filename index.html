@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chainwork — 127 coins, mined not bought</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="127 coins on Ethereum. Not sold — mined, the way Bitcoin blocks are found. The artwork is drawn entirely on chain.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://www.chainwork.art/">
+<meta property="og:title" content="Chainwork">
+<meta property="og:description" content="127 coins on Ethereum. Not sold — mined. Drawn entirely on chain.">
+<meta property="og:url" content="https://www.chainwork.art/">
+<style>
+  :root { color-scheme: dark; --ink:#f2f0eb; --bg:#111; --hot:#f7931a; --dim:#8a8784; --line:#2a2724; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         padding:3.5rem 1.5rem 5rem; }
+  main { max-width:46rem; margin:0 auto; }
+  h1 { font-size:1.6rem; font-weight:600; letter-spacing:.14em; margin:0 0 .4rem; text-transform:uppercase; }
+  .tag { color:var(--hot); letter-spacing:.06em; margin:0 0 3rem; font-size:.95rem; }
+  h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.16em; color:var(--dim);
+       margin:2.75rem 0 .9rem; font-weight:600; }
+  p { margin:0 0 1.1rem; }
+  .lede { font-size:1.05rem; }
+  dl { margin:0; display:grid; grid-template-columns:11rem 1fr; gap:.55rem 1.25rem; font-size:.92rem; }
+  dt { color:var(--dim); }
+  dd { margin:0; word-break:break-all; }
+  a { color:var(--hot); text-decoration:none; border-bottom:1px solid rgba(247,147,26,.35); }
+  a:hover { border-bottom-color:var(--hot); }
+  hr { border:0; border-top:1px solid var(--line); margin:3rem 0 0; }
+  footer { color:var(--dim); font-size:.84rem; margin-top:1.5rem; }
+  .coin { display:block; margin:0 auto 3rem; width:190px; height:190px; }
+  ul { margin:0 0 1.1rem; padding-left:1.15rem; }
+  li { margin-bottom:.45rem; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- A blank die: the collection's own motif, struck but not yet cut. -->
+  <svg class="coin" viewBox="0 0 200 200" role="img" aria-label="An uncut coin die">
+    <circle cx="100" cy="100" r="96" fill="none" stroke="#2a2724" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="92" fill="none" stroke="#2a2724" stroke-width="7" stroke-dasharray="2 4"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="#2a2724" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="60" fill="none" stroke="#f7931a" stroke-width="1.5" stroke-dasharray="3 6"/>
+    <circle cx="100" cy="100" r="11" fill="none" stroke="#f7931a" stroke-width="2"/>
+  </svg>
+
+  <h1>Chainwork</h1>
+  <p class="tag">127 coins. Mined, not bought.</p>
+
+  <p class="lede">Every coin is a block. To take one you have to find a nonce whose
+  hash falls under the current target — the same search that finds a Bitcoin
+  block, run on Ethereum. There is no mint price, no allowlist, no founder
+  allocation and no owner. The contract deployed empty: even the genesis had to
+  be mined.</p>
+
+  <p>Each block inherits its parent's die and re-cuts only the marks its reward
+  pays for. The reward halves across seven epochs — 64 blocks, then 32, 16, 8,
+  4, 2, 1 — and as the subsidy runs out, the six-fold symmetry of the die breaks
+  down with it. The last coin changes a single mark.</p>
+
+  <p>The artwork is drawn entirely on chain. No image file exists anywhere; each
+  coin is computed from the block's own hash when you look at it.</p>
+
+  <h2>The contract</h2>
+  <dl>
+    <dt>address</dt>
+    <dd><a href="https://etherscan.io/address/0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE#code" rel="noopener">0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE</a></dd>
+    <dt>network</dt><dd>Ethereum mainnet</dd>
+    <dt>supply</dt><dd>127, all mineable</dd>
+    <dt>deployed</dt><dd>10 December 2026, block 26,601,989</dd>
+    <dt>source</dt><dd>verified on Etherscan</dd>
+    <dt>owner</dt><dd>none — nothing about it can be changed</dd>
+  </dl>
+
+  <h2>Mining</h2>
+  <p>A block is about 2<sup>41</sup> hashes at the starting difficulty, which
+  retargets every eight blocks toward ten minutes a block. That is work for a
+  graphics card, not a browser tab on a laptop.</p>
+  <p>The miner and the full site are being finished. Until then the contract is
+  open to anyone who can read it: call <code>mine(nonce, note)</code> with work
+  that satisfies <code>keccak256(tip, yourAddress, nonce) &lt;= target</code>.
+  The 31-byte <code>note</code> is inscribed around the rim of the coin you win.</p>
+
+  <hr>
+  <footer>
+    <p>Chainwork is an artwork, not an investment. Mining costs gas and may find
+    nothing. Nobody can change the contract, including its author.</p>
+  </footer>
+
+</main>
+</body>
+</html>
