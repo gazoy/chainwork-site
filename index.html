@@ -1,95 +1,631 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Chainwork — 127 coins, mined not bought</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="127 coins on Ethereum. Not sold — mined, the way Bitcoin blocks are found. The artwork is drawn entirely on chain.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<link rel="canonical" href="https://chainwork.art/">
-<meta property="og:title" content="Chainwork">
-<meta property="og:description" content="127 coins on Ethereum. Not sold — mined. Drawn entirely on chain.">
-<meta property="og:url" content="https://chainwork.art/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gareth Oyston — Trader, Researcher, Educator, Coder</title>
+<meta name="description" content="Gareth Oyston — Freelance Trader, Researcher, Educator &amp; Coder. Technical analysis, Elliott Wave &amp; Gann analysis. PhD candidate researching AI applied to UAV swarms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --ink:#f2f0eb; --bg:#111; --hot:#f7931a; --dim:#8a8784; --line:#2a2724; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-         font:16px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-         padding:3.5rem 1.5rem 5rem; }
-  main { max-width:46rem; margin:0 auto; }
-  h1 { font-size:1.6rem; font-weight:600; letter-spacing:.14em; margin:0 0 .4rem; text-transform:uppercase; }
-  .tag { color:var(--hot); letter-spacing:.06em; margin:0 0 3rem; font-size:.95rem; }
-  h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.16em; color:var(--dim);
-       margin:2.75rem 0 .9rem; font-weight:600; }
-  p { margin:0 0 1.1rem; }
-  .lede { font-size:1.05rem; }
-  dl { margin:0; display:grid; grid-template-columns:11rem 1fr; gap:.55rem 1.25rem; font-size:.92rem; }
-  dt { color:var(--dim); }
-  dd { margin:0; word-break:break-all; }
-  a { color:var(--hot); text-decoration:none; border-bottom:1px solid rgba(247,147,26,.35); }
-  a:hover { border-bottom-color:var(--hot); }
-  hr { border:0; border-top:1px solid var(--line); margin:3rem 0 0; }
-  footer { color:var(--dim); font-size:.84rem; margin-top:1.5rem; }
-  .coin { display:block; margin:0 auto 3rem; width:190px; height:190px; }
-  ul { margin:0 0 1.1rem; padding-left:1.15rem; }
-  li { margin-bottom:.45rem; }
+  :root{
+    --bg-void:      #0a0a0d;
+    --bg-panel:     #131318;
+    --bg-panel-2:   #17171d;
+    --line:         rgba(255,176,32,0.10);
+    --line-strong:  rgba(255,176,32,0.22);
+    --accent:       #ffb020;
+    --accent-dim:   #cf8f19;
+    --accent-glow:  rgba(255,176,32,0.35);
+    --text-primary: #ebe8e2;
+    --text-dim:     #8c8c95;
+    --text-faint:   #55555e;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body:    'Inter', sans-serif;
+    --font-mono:    'IBM Plex Mono', monospace;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg-void);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background:var(--accent); color:#0a0a0d; }
+
+  a{ color:inherit; }
+
+  /* ---------- background grid (Gann-angle texture) ---------- */
+  .gann-field{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      repeating-linear-gradient(45deg, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(-63.75deg, transparent 0px, transparent 95px, var(--line) 96px);
+    opacity:0.5;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 75%);
+  }
+
+  section, header, footer{ position:relative; z-index:1; }
+
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- eyebrow / mono labels ---------- */
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px; height:1px;
+    background:var(--accent-dim);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-top:80px;
+    padding-bottom:60px;
+  }
+
+  .hero-inner{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:40px;
+    align-items:center;
+  }
+
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(44px, 7vw, 84px);
+    line-height:0.98;
+    letter-spacing:-0.02em;
+    opacity:0;
+    animation:rise 0.9s cubic-bezier(.16,1,.3,1) 0.15s forwards;
+  }
+  .hero h1 span{
+    display:block;
+    color:var(--accent);
+  }
+
+  .hero-role{
+    font-family:var(--font-mono);
+    font-size:16px;
+    color:var(--text-dim);
+    margin-top:22px;
+    max-width:480px;
+    opacity:0;
+    animation:rise 0.9s cubic-bezier(.16,1,.3,1) 0.35s forwards;
+  }
+  .hero-role .pipe{ color:var(--accent-dim); margin:0 8px; }
+
+  .hero-links{
+    margin-top:34px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    opacity:0;
+    animation:rise 0.9s cubic-bezier(.16,1,.3,1) 0.5s forwards;
+  }
+  .btn{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.04em;
+    padding:11px 20px;
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    text-decoration:none;
+    color:var(--text-primary);
+    transition:border-color .2s ease, color .2s ease, background .2s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn:hover{ border-color:var(--accent); color:var(--accent); background:rgba(255,176,32,0.05); }
+  .btn.primary{
+    background:var(--accent);
+    color:#0a0a0d;
+    border-color:var(--accent);
+    font-weight:600;
+  }
+  .btn.primary:hover{ background:var(--accent-dim); border-color:var(--accent-dim); color:#0a0a0d; }
+
+  /* ---------- wave-to-swarm signature svg ---------- */
+  .wave-stage{
+    position:relative;
+    height:340px;
+    opacity:0;
+    animation:fadeIn 1s ease 0.7s forwards;
+  }
+  .wave-stage svg{ width:100%; height:100%; overflow:visible; }
+
+  .wave-path{
+    fill:none;
+    stroke:var(--accent);
+    stroke-width:2.5;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:drop-shadow(0 0 6px var(--accent-glow));
+  }
+
+  .wave-node{
+    fill:var(--bg-void);
+    stroke:var(--accent);
+    stroke-width:2;
+  }
+  .wave-node.drift{
+    animation:drift 6s ease-in-out infinite;
+  }
+  .wave-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    fill:var(--text-dim);
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+  }
+  @keyframes drift{
+    0%,100%{ transform:translate(0,0); }
+    25%{ transform:translate(3px,-5px); }
+    50%{ transform:translate(-4px,2px); }
+    75%{ transform:translate(2px,4px); }
+  }
+
+  .scroll-cue{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    text-align:center;
+    margin-top:40px;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.4;} 50%{opacity:1;} }
+
+  /* ---------- section shell ---------- */
+  section.block{
+    padding:110px 0;
+    border-top:1px solid var(--line);
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  h2.section-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(28px, 4vw, 40px);
+    letter-spacing:-0.01em;
+    margin-bottom:20px;
+  }
+
+  .lede{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:640px;
+  }
+  .lede strong{ color:var(--text-primary); font-weight:500; }
+
+  /* ---------- focus cards ---------- */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    margin-top:52px;
+    border:1px solid var(--line);
+  }
+  .card{
+    background:var(--bg-panel);
+    padding:34px 28px;
+    transition:background .3s ease;
+  }
+  .card:hover{ background:var(--bg-panel-2); }
+  .card .num{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent-dim);
+    margin-bottom:22px;
+  }
+  .card h3{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:600;
+    margin-bottom:12px;
+  }
+  .card p{
+    font-size:14.5px;
+    color:var(--text-dim);
+  }
+  .card ul{
+    list-style:none;
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .card li{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--text-primary);
+    padding-left:16px;
+    position:relative;
+  }
+  .card li::before{
+    content:'—';
+    position:absolute; left:0;
+    color:var(--accent-dim);
+  }
+
+  /* ---------- education timeline ---------- */
+  .timeline{
+    margin-top:52px;
+    display:flex;
+    flex-direction:column;
+  }
+  .tl-item{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:24px;
+    padding:26px 0;
+    border-top:1px solid var(--line);
+  }
+  .tl-item:last-child{ border-bottom:1px solid var(--line); }
+  .tl-date{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--accent);
+    padding-top:2px;
+  }
+  .tl-body h3{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .tl-body .place{
+    font-size:14px;
+    color:var(--text-dim);
+    margin-bottom:8px;
+  }
+  .tl-body .desc{
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .placeholder{
+    color:var(--text-faint);
+    font-style:italic;
+  }
+
+  /* ---------- skills ticker ---------- */
+  .ticker-wrap{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--bg-panel);
+    overflow:hidden;
+    padding:26px 0;
+    white-space:nowrap;
+  }
+  .ticker-track{
+    display:inline-flex;
+    gap:48px;
+    animation:scroll-ticker 26s linear infinite;
+  }
+  .ticker-wrap:hover .ticker-track{ animation-play-state:paused; }
+  .ticker-item{
+    font-family:var(--font-mono);
+    font-size:14px;
+    letter-spacing:0.03em;
+    color:var(--text-dim);
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+  }
+  .ticker-item b{ color:var(--accent); font-weight:600; }
+  .ticker-item .dot{ color:var(--text-faint); }
+
+  @keyframes scroll-ticker{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-50%); }
+  }
+
+  /* ---------- contact / footer ---------- */
+  footer{
+    padding:110px 0 60px;
+    border-top:1px solid var(--line);
+  }
+  footer h2{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(32px, 6vw, 56px);
+    letter-spacing:-0.02em;
+    max-width:640px;
+  }
+  footer h2 span{ color:var(--accent); }
+
+  .contact-grid{
+    margin-top:44px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .foot-meta{
+    margin-top:90px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-faint);
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .hero-inner{ grid-template-columns:1fr; gap:10px; }
+    .wave-stage{ height:220px; order:-1; }
+    .cards{ grid-template-columns:1fr; }
+    .tl-item{ grid-template-columns:1fr; gap:6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
 </style>
 </head>
 <body>
-<main>
 
-  <!-- A blank die: the collection's own motif, struck but not yet cut. -->
-  <svg class="coin" viewBox="0 0 200 200" role="img" aria-label="An uncut coin die">
-    <circle cx="100" cy="100" r="96" fill="none" stroke="#2a2724" stroke-width="1.5"/>
-    <circle cx="100" cy="100" r="92" fill="none" stroke="#2a2724" stroke-width="7" stroke-dasharray="2 4"/>
-    <circle cx="100" cy="100" r="84" fill="none" stroke="#2a2724" stroke-width="1.5"/>
-    <circle cx="100" cy="100" r="60" fill="none" stroke="#f7931a" stroke-width="1.5" stroke-dasharray="3 6"/>
-    <circle cx="100" cy="100" r="11" fill="none" stroke="#f7931a" stroke-width="2"/>
-  </svg>
+<div class="gann-field" aria-hidden="true"></div>
 
-  <h1>Chainwork</h1>
-  <p class="tag">127 coins. Mined, not bought.</p>
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Curriculum Vitae</p>
+      <h1>GARETH<span>OYSTON</span></h1>
+      <p class="hero-role">Freelance Trader<span class="pipe">·</span>Researcher<span class="pipe">·</span>Educator<span class="pipe">·</span>Coder</p>
+      <div class="hero-links">
+        <a class="btn primary" href="mailto:gaz@garethoyston.com">gaz@garethoyston.com</a>
+        <!-- Add your own links here — e.g. GitHub / LinkedIn -->
+        <a class="btn" href="#" onclick="return false;">GitHub — add link</a>
+        <a class="btn" href="#" onclick="return false;">LinkedIn — add link</a>
+      </div>
+    </div>
 
-  <p class="lede">Every coin is a block. To take one you have to find a nonce whose
-  hash falls under the current target — the same search that finds a Bitcoin
-  block, run on Ethereum. There is no mint price, no allowlist, no founder
-  allocation and no owner. The contract deployed empty: even the genesis had to
-  be mined.</p>
+    <div class="wave-stage" aria-hidden="true">
+      <svg viewBox="0 0 420 340" preserveAspectRatio="xMidYMid meet">
+        <!-- Elliott 5-wave impulse path, animated draw-on -->
+        <path class="wave-path" id="wavePath"
+          d="M 10 260 L 80 120 L 140 190 L 220 40 L 280 130 L 380 20" />
+        <!-- wave point labels -->
+        <text class="wave-label" x="4"  y="278">0</text>
+        <text class="wave-label" x="74" y="112">1</text>
+        <text class="wave-label" x="134" y="208">2</text>
+        <text class="wave-label" x="214" y="32">3</text>
+        <text class="wave-label" x="274" y="148">4</text>
+        <text class="wave-label" x="368" y="12">5</text>
 
-  <p>Each block inherits its parent's die and re-cuts only the marks its reward
-  pays for. The reward halves across seven epochs — 64 blocks, then 32, 16, 8,
-  4, 2, 1 — and as the subsidy runs out, the six-fold symmetry of the die breaks
-  down with it. The last coin changes a single mark.</p>
+        <!-- nodes that "release" into a drifting swarm after the wave draws -->
+        <g id="swarmNodes">
+          <circle class="wave-node" cx="80"  cy="120" r="4.5"/>
+          <circle class="wave-node" cx="140" cy="190" r="4.5"/>
+          <circle class="wave-node" cx="220" cy="40"  r="4.5"/>
+          <circle class="wave-node" cx="280" cy="130" r="4.5"/>
+          <circle class="wave-node" cx="380" cy="20"  r="4.5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
 
-  <p>The artwork is drawn entirely on chain. No image file exists anywhere; each
-  coin is computed from the block's own hash when you look at it.</p>
+  <p class="scroll-cue">Scroll ↓</p>
+</header>
 
-  <h2>The contract</h2>
-  <dl>
-    <dt>address</dt>
-    <dd><a href="https://etherscan.io/address/0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE#code" rel="noopener">0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE</a></dd>
-    <dt>network</dt><dd>Ethereum mainnet</dd>
-    <dt>supply</dt><dd>127, all mineable</dd>
-    <dt>deployed</dt><dd>10 December 2026, block 26,601,989</dd>
-    <dt>source</dt><dd>verified on Etherscan</dd>
-    <dt>owner</dt><dd>none — nothing about it can be changed</dd>
-  </dl>
+<!-- ============ ABOUT ============ -->
+<section class="block">
+  <div class="wrap reveal">
+    <p class="eyebrow">01 — Profile</p>
+    <h2 class="section-title">Reading markets and machines with the same discipline.</h2>
+    <p class="lede">
+      I'm a freelance trader and researcher working at the intersection of
+      <strong>classical market analysis</strong> and <strong>applied AI</strong>.
+      My trading practice is built on traditional technical analysis, Elliott Wave theory,
+      and Gann analysis — pattern-based methods for reading structure and timing in price.
+      Alongside this, I'm a current PhD candidate in Computer Science, researching
+      <strong>artificial intelligence applied to UAV swarms</strong>, and I teach Physics —
+      bringing the same instinct for structure, cycles, and systems into the classroom.
+    </p>
+  </div>
+</section>
 
-  <h2>Mining</h2>
-  <p>A block is about 2<sup>41</sup> hashes at the starting difficulty, which
-  retargets every eight blocks toward ten minutes a block. That is work for a
-  graphics card, not a browser tab on a laptop.</p>
-  <p>The miner and the full site are being finished. Until then the contract is
-  open to anyone who can read it: call <code>mine(nonce, note)</code> with work
-  that satisfies <code>keccak256(tip, yourAddress, nonce) &lt;= target</code>.
-  The 31-byte <code>note</code> is inscribed around the rim of the coin you win.</p>
+<!-- ============ FOCUS AREAS ============ -->
+<section class="block">
+  <div class="wrap reveal">
+    <p class="eyebrow">02 — Focus Areas</p>
+    <h2 class="section-title">Three disciplines, one way of thinking.</h2>
 
-  <hr>
-  <footer>
-    <p>Chainwork is an artwork, not an investment. Mining costs gas and may find
-    nothing. Nobody can change the contract, including its author.</p>
-  </footer>
+    <div class="cards">
+      <div class="card">
+        <p class="num">TRADING</p>
+        <h3>Market Analysis</h3>
+        <p>Freelance trading built on classical, pattern-based methods rather than black-box signals.</p>
+        <ul>
+          <li>Traditional Technical Analysis</li>
+          <li>Elliott Wave Theory</li>
+          <li>Gann Analysis</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="num">RESEARCH</p>
+        <h3>Applied AI</h3>
+        <p>PhD research applying artificial intelligence to coordination and behavior in UAV swarms.</p>
+        <ul>
+          <li>PhD, Computer Science <span class="placeholder">(in progress)</span></li>
+          <li>Topic: AI Applied to UAV Swarms</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="num">EDUCATION</p>
+        <h3>Teaching</h3>
+        <p>Teaching Physics — translating rigorous, systems-level thinking for students.</p>
+        <ul>
+          <li>Physics Educator</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-</main>
+<!-- ============ EDUCATION TIMELINE ============ -->
+<section class="block">
+  <div class="wrap reveal">
+    <p class="eyebrow">03 — Education</p>
+    <h2 class="section-title">Academic background.</h2>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">In progress</div>
+        <div class="tl-body">
+          <h3>PhD, Computer Science</h3>
+          <p class="place placeholder">[Add institution name]</p>
+          <p class="desc">Artificial Intelligence applied to UAV Swarms.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date placeholder">[Add year]</div>
+        <div class="tl-body">
+          <h3>MSc, Electrical Engineering</h3>
+          <p class="place placeholder">[Add institution name]</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date placeholder">[Add year]</div>
+        <div class="tl-body">
+          <h3>BEng (Hons), Electrical Engineering</h3>
+          <p class="place placeholder">[Add institution name]</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS TICKER ============ -->
+<section class="ticker-wrap" aria-label="Skills">
+  <div class="ticker-track" id="tickerTrack">
+    <!-- populated twice via JS for seamless loop -->
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<footer>
+  <div class="wrap reveal">
+    <p class="eyebrow">04 — Contact</p>
+    <h2>Let's talk markets, <span>AI</span>, or teaching.</h2>
+    <div class="contact-grid">
+      <a class="btn primary" href="mailto:gaz@garethoyston.com">gaz@garethoyston.com</a>
+      <a class="btn" href="#" onclick="return false;">GitHub — add link</a>
+      <a class="btn" href="#" onclick="return false;">LinkedIn — add link</a>
+    </div>
+
+    <div class="foot-meta">
+      <span>Gareth Oyston — Trader / Researcher / Educator / Coder</span>
+      <span id="year"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- footer year ----
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---- draw-on animation for the Elliott Wave path ----
+  (function(){
+    var path = document.getElementById('wavePath');
+    var len = path.getTotalLength();
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    // force reflow then animate
+    path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) 0.4s';
+    requestAnimationFrame(function(){ path.style.strokeDashoffset = '0'; });
+
+    // release swarm drift on nodes once the wave has drawn
+    var nodes = document.querySelectorAll('#swarmNodes circle');
+    nodes.forEach(function(n, i){
+      setTimeout(function(){
+        n.classList.add('drift');
+        n.style.animationDelay = (i * 0.4) + 's';
+      }, 2200 + i * 120);
+    });
+  })();
+
+  // ---- scroll reveal ----
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting){
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(function(el){ io.observe(el); });
+
+  // ---- skills ticker content (duplicated for seamless loop) ----
+  var skills = ['PYTHON', 'PINESCRIPT', 'R', 'DATABASES', 'TECHNICAL ANALYSIS', 'ELLIOTT WAVE', 'GANN ANALYSIS'];
+  var track = document.getElementById('tickerTrack');
+  function buildTicker(){
+    var html = '';
+    for (var rep = 0; rep < 2; rep++){
+      skills.forEach(function(s){
+        html += '<span class="ticker-item"><b>' + s + '</b><span class="dot">///</span></span>';
+      });
+    }
+    track.innerHTML = html;
+  }
+  buildTicker();
+</script>
+
 </body>
 </html>
