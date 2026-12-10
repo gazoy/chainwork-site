@@ -65,6 +65,23 @@
   <p>The artwork is drawn entirely on chain. No image file exists anywhere; each
   coin is computed from the block's own hash when you look at it.</p>
 
+  <h2>The chain</h2>
+
+  <p>The coins are not independent of each other. There is one tip, and every
+  coin must reference the one before it, so miners race for the same position
+  rather than minting in parallel. Difficulty retargets every eight blocks
+  toward ten minutes a coin, so the collection finds its own pace from whoever
+  turns up to mine it.</p>
+
+  <p>Work that arrives too late is not thrown away. If someone finds a valid
+  nonce for a tip the chain has already moved past, the contract records it as
+  an orphan — a permanent register of the people who were nearly first.</p>
+
+  <p>And the halving does not only cut the reward. Each epoch re-cuts fewer
+  marks than the last, so the die's six-fold symmetry decays as the subsidy
+  runs out. The early coins are ordered and whole. The last one changes a
+  single mark.</p>
+
   <h2>The contract</h2>
   <dl>
     <dt>address</dt>
