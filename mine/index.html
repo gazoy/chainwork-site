@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mine — Chainwork</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mine a Chainwork coin in your browser. The page reads the tip from the contract, searches for a nonce on your GPU, and submits the block from your own wallet.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.llamarpc.com https://eth.api.onfinality.io; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E %3Ccircle cx='16' cy='16' r='15.2' fill='%23111'/%3E %3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23f7931a' stroke-width='1.6'/%3E %3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f7931a' stroke-width='1.3'/%3E %3Ccircle cx='16' cy='16' r='3.2' fill='%23f7931a'/%3E %3C/svg%3E">
+<link rel="canonical" href="https://chainwork.art/mine/">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<main>
+
+  <h1>Mine</h1>
+  <p class="tag">Chainwork — 127 coins, mined not bought. <a href="../">Back to the collection</a></p>
+
+  <p class="lede">This page does the whole job in your browser: it reads the
+  current tip from the contract, searches for a nonce on your graphics card, and
+  submits the block from your own wallet. Nothing about the chain is typed in by
+  hand — the tip, the target and your address come from the contract and your
+  wallet — and no key ever leaves your wallet. The one thing you do type is the
+  inscription, and you are shown the exact bytes of it before anything is
+  signed.</p>
+
+
+  <h2>The chain, right now</h2>
+  <div class="card">
+    <dl>
+      <dt>height</dt><dd id="s-height">reading…</dd>
+      <dt>read at block</dt><dd id="s-block">—</dd>
+      <dt>tip</dt><dd id="s-tip">—</dd>
+      <dt>target</dt><dd id="s-target">—</dd>
+      <dt>work per block</dt><dd id="s-work">—</dd>
+      <dt>orphans recorded</dt><dd id="s-orphans">—</dd>
+    </dl>
+    <p class="log" id="s-log"></p>
+    <p class="row gap-top"><button id="s-refresh">Read again</button></p>
+  </div>
+  <p class="note">Every value above was read at one block height — shown beside
+  them — and each was agreed on by two of four separately operated public
+  endpoints. One endpoint's word is not enough: a wrong target would mean hours
+  of work aimed at the wrong thing. Know the limits of that. The four are run by
+  different companies, but nothing here proves they do not share a provider
+  underneath, and two endpoints that are both a block behind agree with each
+  other perfectly. This is a guard against one endpoint being broken, stale or
+  misconfigured — not proof against a lagging pair, and not proof against a
+  determined lie. Anything you are about to spend real money on, check against
+  <a href="https://etherscan.io/address/0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE#readContract" target="_blank" rel="noopener">the
+  contract itself</a>.</p>
+
+
+  <h2>1 &middot; Check your machine</h2>
+  <div class="card">
+    <h3>Self-test</h3>
+    <p>Before anything is mined for real, your graphics card is given a block
+    that has already been mined — Chainwork's own first coin — and must find the
+    exact nonce that won it, starting from a known point nearby. The answer is
+    written into this page and anyone can read it off the chain. A card that
+    returns the wrong nonce fails here, and so does one that returns nothing,
+    which is the failure that would otherwise cost you a whole evening in
+    silence. Once a wallet is connected there is a second, instant pass using
+    your own address, so the bytes that will be hashed for hours are the bytes
+    that were checked.</p>
+    <p class="row">
+      <button id="t-run" class="primary">Run the self-test</button>
+      <button id="t-cancel" disabled>Cancel</button>
+    </p>
+    <p class="log" id="t-log"></p>
+  </div>
+
+
+  <h2>2 &middot; Connect a wallet</h2>
+  <div class="card">
+    <h3>Your address</h3>
+    <p>Your address is part of what gets hashed, so the work is tied to you from
+    the first hash — nobody can take a nonce you found and mint with it. You are
+    asked to sign exactly one thing, at the end: the
+    <code>mine</code> transaction itself.</p>
+    <p class="row" id="w-choices"></p>
+    <p class="log" id="w-log"></p>
+  </div>
+
+
+  <h2>3 &middot; Mine</h2>
+  <div class="card">
+    <h3>The search</h3>
+    <p>The page starts at a random point in the nonce space, so two sessions of
+    your own do not grind the same numbers. Two <em>different</em> miners never
+    grind the same numbers in any case: your address is part of what is hashed,
+    so the same nonce is a different hash for each of you. While it runs, the tip
+    is re-read every twenty seconds and the search stops within one dispatch of
+    the chain moving — and if the tip cannot be read at all, the page says so in
+    this box rather than carrying on quietly.</p>
+    <p class="row">
+      <button id="m-start" disabled>Start mining</button>
+      <button id="m-stop" disabled>Stop</button>
+    </p>
+    <p class="big" id="m-rate">&nbsp;</p>
+    <p class="log" id="m-log"></p>
+  </div>
+
+
+  <div class="card hide" id="f-card">
+    <h3 class="ok">A block was found</h3>
+    <dl>
+      <dt>nonce</dt><dd id="f-nonce">—</dd>
+      <dt>work hash</dt><dd id="f-hash">—</dd>
+      <dt>against tip</dt><dd id="f-tip">—</dd>
+      <dt>mined for</dt><dd id="f-miner">—</dd>
+    </dl>
+    <p class="gap-top">
+      <label for="f-note">Inscription for the coin's rim — up to 31 bytes of
+      UTF-8 (31 plain letters; accents take two and most emoji four), kept on
+      chain for ever <span id="f-count">0/31 bytes</span></label>
+      <input type="text" id="f-note" placeholder="(optional)">
+    </p>
+    <p class="log" id="f-preview"></p>
+    <p class="row gap-top">
+      <button id="f-submit" class="primary">Submit this block</button>
+      <button id="f-discard">Discard this block</button>
+    </p>
+    <p class="log" id="f-log"></p>
+  </div>
+
+
+  <h2>What to know before you start</h2>
+  <div class="card warn">
+    <h3>This can cost you money and find nothing</h3>
+    <ul>
+      <li><strong>Mining is a race, and losing it costs gas.</strong> Work one
+      tip behind is recorded as an orphan — about 125,000 gas, against roughly
+      205,000 for a block that lands, or about 214,000 for one that lands on a
+      difficulty retarget — and work two or more tips behind is refused outright
+      by the contract, which costs less again. There are four ways to pay that
+      fee for nothing, and this page closes three of them. Before your wallet
+      opens it asks the node that will actually broadcast your transaction
+      whether the block is still there, and refuses if that node says otherwise
+      — including when the gas estimate itself comes back at the orphan figure.
+      It keeps a record of what it sent before it sends it, so a retry after an
+      error, a second tab or a second machine is refused with the transaction
+      named rather than quietly repeated. The one it cannot close is the first:
+      if someone else's block lands while your transaction is already in the
+      mempool, you pay and get no coin. Nothing can see that coming.</li>
+
+      <li><strong>Your wallet will be asked to approve about a fifth more gas
+      than the estimate</strong> — roughly 246,000 for a block that lands.
+      Unused gas is refunded; the extra is headroom in case the chain's state
+      moves between the estimate and the block. And the last check before your
+      wallet opens is made through your wallet's own node, because that is the
+      node that will broadcast. If that node is itself a block behind, the check
+      is worth less: it narrows the window, it does not close it.</li>
+
+      <li><strong>There is no reward but the coin.</strong> No token, no payout,
+      no royalty. Chainwork is an artwork. Treat anything you spend on gas or
+      electricity as spent.</li>
+
+      <li><strong>A block is real work.</strong> At the current target it is
+      roughly <span id="k-work">—</span> hashes. The only machine this has been
+      measured on, a laptop RTX 3080 Ti, sustained between a quarter and a half
+      of a billion hashes a second here, and the integrated GPU in the same
+      laptop managed about a tenth of that. Yours will differ; the page works
+      out its own estimate from your measured rate as soon as it has one.</li>
+
+      <li><strong>Your machine will run hot.</strong> This drives the GPU as
+      hard as the browser allows, for as long as it runs. On a laptop expect the
+      fans, the battery and the clocks to behave accordingly.</li>
+
+      <li><strong>Only 127 coins exist.</strong> When the height reaches 127
+      there is nothing left to mine and the contract will reject further work.</li>
+
+      <li><strong>Nobody can change any of this</strong>, including the person
+      who wrote it. There is no owner, no upgrade path and no pause switch.</li>
+    </ul>
+  </div>
+
+  <h2>If you would rather not trust this page</h2>
+  <p>You do not have to. The contract is
+  <a href="https://etherscan.io/address/0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE#code" target="_blank" rel="noopener">verified
+  on Etherscan</a> and <code>mine(nonce, note)</code> can be called from there,
+  or from anything else that speaks to Ethereum, with work found by any miner
+  you like. The rule is the whole of it:
+  <code>keccak256(tip, yourAddress, nonce) &lt;= target</code>.</p>
+
+  <hr>
+  <footer>
+    <p>Chainwork is an artwork, not an investment. Mining costs gas and may find
+    nothing. Nobody can change the contract, including its author.</p>
+  </footer>
+
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

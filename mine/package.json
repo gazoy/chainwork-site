@@ -1,0 +1,11 @@
+{
+  "name": "chainwork-mine-tests",
+  "private": true,
+  "description": "Test runner dependencies for the Chainwork mining page. The page itself has no dependencies at all — it is static files served as they are.",
+  "scripts": {
+    "test": "cd test && ./run-all.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
