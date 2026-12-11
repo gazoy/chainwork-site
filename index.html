@@ -49,7 +49,7 @@
   </svg>
 
   <h1>Chainwork</h1>
-  <p class="tag">127 coins. Mined, not bought.</p>
+  <p class="tag">127 coins. Mined, not bought. <a href="./mine/">Mine one</a></p>
 
   <p class="lede">Every coin is a block. To take one you have to find a nonce whose
   hash falls under the current target — the same search that finds a Bitcoin
@@ -96,11 +96,62 @@
   <h2>Mining</h2>
   <p>A block is about 2<sup>41</sup> hashes at the starting difficulty, which
   retargets every eight blocks toward ten minutes a block. That is work for a
-  graphics card, not a browser tab on a laptop.</p>
-  <p>The miner and the full site are being finished. Until then the contract is
-  open to anyone who can read it: call <code>mine(nonce, note)</code> with work
-  that satisfies <code>keccak256(tip, yourAddress, nonce) &lt;= target</code>.
-  The 31-byte <code>note</code> is inscribed around the rim of the coin you win.</p>
+  graphics card — but a graphics card driven from a browser tab will do it. On
+  the one machine this has been measured on, a laptop RTX 3080 Ti sustained
+  roughly a quarter to a half of a billion hashes a second, which is a bit over
+  an hour a block at the starting difficulty. The integrated GPU in the same
+  laptop managed about a tenth of that.</p>
+  <p><a href="./mine/">The miner runs in the page</a>. It reads the tip from the
+  contract itself, searches on your GPU, checks every result against an
+  independent CPU hash, and submits from your own wallet. It will not let you
+  mine against a tip the chain has already moved past.</p>
+  <p>You do not have to use it. The contract is open to anyone who can read it:
+  call <code>mine(nonce, note)</code> with work that satisfies
+  <code>keccak256(tip, yourAddress, nonce) &lt;= target</code>. The 31-byte
+  <code>note</code> is inscribed around the rim of the coin you win.</p>
+
+  <h2>What came before</h2>
+  <p>Almost nothing here is new, and it is worth saying which parts.</p>
+  <p><strong>Art kept entirely on chain</strong> was settled in April 2019 by
+  <a href="https://www.larvalabs.com/autoglyphs" target="_blank" rel="noopener">Autoglyphs</a>,
+  Larva Labs' 512 glyphs — the first art project both generated and stored
+  wholly inside a contract, and the thing that lit the fuse for everything
+  generative that followed. Chainwork's coins are drawn in the contract because
+  that is now the ordinary way to do it, not because it is clever.</p>
+  <p><strong>Mining an NFT</strong> is older than the term NFT. MoonCatRescue,
+  in August 2017, was the first to require proof of work to mint: you searched
+  for a cat with your own processor, which also stopped anyone front-running the
+  whole collection. A
+  <a href="https://eips.ethereum.org/EIPS/eip-918" target="_blank" rel="noopener">mineable
+  token standard</a> was drafted in March 2018. Hacash Diamond began mining text
+  on its own chain in May 2019. And
+  <a href="https://opensea.io/collection/pownft" target="_blank" rel="noopener">POW NFT</a>,
+  from March 2021, describes itself as the first mineable NFT and is the closest
+  relative of this project: its tokens are mined by hashing the previous token's
+  hash together with the miner's own address and a nonce, which is exactly the
+  structure used here, and for the same reason — nobody watching your
+  transaction can steal your nonce, because their address makes a different
+  hash.</p>
+  <p>So: on-chain art, proof-of-work minting, and the chained hash with the
+  miner's address in it are all prior art. What is left is smaller, and stated
+  as what could not be found rather than as a claim to a first. A search turned
+  up no earlier project in which:</p>
+  <ul>
+    <li><strong>difficulty retargets against the clock.</strong> The mineable
+    collections above raise difficulty as supply is minted and never lower it —
+    POW NFT's target is a function of the token number. Chainwork measures how
+    long the last eight blocks actually took and moves the target up or down
+    toward ten minutes a block, clamped at four times either way, which is
+    Bitcoin's mechanism rather than a ramp. It can get easier.</li>
+    <li><strong>losing is written down.</strong> Work that arrives against the
+    previous tip is recorded on chain as an orphan instead of being thrown away.
+    The register of near misses is part of the collection.</li>
+    <li><strong>the reward schedule changes the picture.</strong> The halvings
+    are not a payout curve here; they are what the coins look like. Later coins
+    are cut from a more worn die.</li>
+  </ul>
+  <p>Absence of a search result is not proof of absence. If any of this has been
+  done before, it has been done before, and this page will say so.</p>
 
   <hr>
   <footer>
