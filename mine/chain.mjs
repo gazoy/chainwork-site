@@ -28,6 +28,16 @@ export const SEL = {
   orphanCount: "0xaa3d013c",
   MAX: "0xd49d5181",
   mine: "0xe43e322c", // mine(uint256,bytes32)
+  render: "0xc321118c",
+  renderReverse: "0x6383d68a",
+  ownerOf: "0x6352211e",
+  minerOf: "0x5f9604a0",
+  noteOf: "0xbc91f34d",
+  epochOf: "0xa3d545f5",
+  foldOf: "0xa7f6c3e0",
+  rotationOf: "0x47a34d30",
+  changedOf: "0xd669819a",
+  rewardOf: "0xdaa3770c",
 };
 
 const TIMEOUT = 6000;
@@ -157,9 +167,54 @@ async function head() {
   return pin;
 }
 
-/// An eth_call at one explicit block, so five reads describe one moment.
-async function callAt(selector, block) {
-  return agreed("eth_call", [{ to: CONTRACT, data: selector }, "0x" + block.toString(16)]);
+/// An eth_call at one explicit block, so several reads describe one moment.
+async function callAt(data, block) {
+  return agreed("eth_call", [{ to: CONTRACT, data }, "0x" + block.toString(16)]);
+}
+
+/// The agreed head, for a caller that wants to pin its own batch of reads.
+export async function pinnedHead() {
+  return head();
+}
+
+/// A pinned, agreed call — for anything a decision rests on.
+export async function agreedCallAt(data, block) {
+  return callAt(data, block);
+}
+
+/// A pinned call to ONE endpoint, for things nothing is spent on the strength
+/// of. The coin pictures are the case: they are tens of megabytes of gas to
+/// compute, a wrong one is visibly wrong, and no money moves either way — so
+/// asking four endpoints for each would cost four times as much to defend
+/// against a risk that is not there. Anything a miner acts on goes through
+/// agreedCallAt instead. The gallery says which of the two it used.
+export async function singleCallAt(data, block) {
+  const live = await usable();
+  let lastErr = null;
+  for (const url of live) {
+    try {
+      const r = await ask(url, "eth_call", [{ to: CONTRACT, data }, "0x" + block.toString(16)], 20000);
+      if (typeof r === "string" && r.startsWith("0x") && r.length > 2) return { result: r, from: new URL(url).host };
+    } catch (e) { lastErr = e; }
+  }
+  throw new Error("no endpoint would run that call" + (lastErr ? " (" + lastErr.message + ")" : ""));
+}
+
+/// Calldata for a one-argument view function.
+export function callOne(selector, id) {
+  return selector + BigInt(id).toString(16).padStart(64, "0");
+}
+
+/// A dynamic string, as an eth_call returns it: offset, length, then bytes.
+export function decodeString(hex) {
+  const b = hex.replace(/^0x/, "");
+  if (b.length < 128) throw new Error("not a string return");
+  const off = Number(BigInt("0x" + b.slice(0, 64))) * 2;
+  const len = Number(BigInt("0x" + b.slice(off, off + 64)));
+  const body = b.slice(off + 64, off + 64 + len * 2);
+  if (body.length !== len * 2) throw new Error("string return is truncated");
+  const bytes = Uint8Array.from(body.match(/../g).map((x) => parseInt(x, 16)));
+  return new TextDecoder().decode(bytes);
 }
 
 /// The whole state the miner needs: five values, each confirmed by two
@@ -273,6 +328,40 @@ function codeName(ch) {
 /// How many bytes an inscription takes — what the counter on the page shows.
 export function noteBytes(text) {
   return new TextEncoder().encode(normaliseNote(text)).length;
+}
+
+/// What the coin's rim will actually read.
+///
+/// The contract keeps the full 31 bytes, but when it draws the coin it passes
+/// the note through an allowlist — digits, A-Z, a-z, space, full stop, comma,
+/// hyphen and apostrophe — and replaces everything else with a space. So an
+/// inscription with an accent or an emoji in it is stored faithfully and then
+/// never shown. The page has to say that before anyone signs, or it is telling
+/// them their rim will read something it will not.
+const RIM_ALLOWED = /[0-9A-Za-z .,'-]/;
+
+export function rimText(text) {
+  const s = normaliseNote(text);
+  let out = "";
+  for (const ch of s) {
+    // Byte by byte, as the contract does: a multi-byte character becomes one
+    // space per byte, not one space per character.
+    const bytes = new TextEncoder().encode(ch);
+    if (bytes.length === 1 && RIM_ALLOWED.test(ch)) out += ch;
+    else out += " ".repeat(bytes.length);
+  }
+  return out;
+}
+
+/// How many bytes of the inscription the contract will blank when it draws it.
+export function rimBlanked(text) {
+  const s = normaliseNote(text);
+  let n = 0;
+  for (const ch of s) {
+    const bytes = new TextEncoder().encode(ch);
+    if (!(bytes.length === 1 && RIM_ALLOWED.test(ch))) n += bytes.length;
+  }
+  return n;
 }
 
 /// Up to 31 bytes of UTF-8, right-padded — the inscription milled into the

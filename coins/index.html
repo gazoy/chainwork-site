@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The coins — Chainwork</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Every Chainwork coin mined so far, drawn by the contract itself. No image file exists: each coin is computed from its own block hash when you look at it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.llamarpc.com https://eth.api.onfinality.io; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E %3Ccircle cx='16' cy='16' r='15.2' fill='%23111'/%3E %3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23f7931a' stroke-width='1.6'/%3E %3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f7931a' stroke-width='1.3'/%3E %3Ccircle cx='16' cy='16' r='3.2' fill='%23f7931a'/%3E %3C/svg%3E">
+<link rel="canonical" href="https://chainwork.art/coins/">
+<link rel="stylesheet" href="../mine/app.css">
+<link rel="stylesheet" href="./coins.css">
+</head>
+<body>
+<main>
+
+  <h1>The coins</h1>
+  <p class="tag">Chainwork — <span id="count">reading…</span>.
+  <a href="../">Back to the collection</a> &middot; <a href="../mine/">Mine one</a></p>
+
+  <p class="lede">No image file exists for any of these. Each coin is computed
+  from its own block hash by code inside the contract, every time anybody looks
+  at it — so what you are seeing was drawn a moment ago, by Ethereum, at your
+  request. If this site vanished the coins would not.</p>
+
+  <p class="row">
+    <button id="reload">Read again</button>
+    <span class="note" id="read-at"></span>
+  </p>
+  <p class="log" id="log"></p>
+
+  <div id="grid"></div>
+
+  <hr>
+  <footer>
+    <p>Drawing a coin costs the endpoint that serves it tens of millions of gas
+    of computation, which is why they arrive one at a time and why a slow one is
+    not a fault. Nothing is charged to you and no transaction is made — these
+    are read-only calls.</p>
+    <p>Chainwork is an artwork, not an investment. Nobody can change the
+    contract, including its author.</p>
+  </footer>
+
+</main>
+<script type="module" src="./coins.mjs"></script>
+</body>
+</html>

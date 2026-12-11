@@ -35,8 +35,12 @@ plant() {
   local dir; dir="$(mktemp -d)"
   mkdir -p "$dir/mine"
   cp -r "$APP"/*.mjs "$APP"/*.wgsl "$APP"/index.html "$APP"/app.css "$dir/mine"/
+  # A gallery mutation names a path outside mine/, so lay that out first.
+  case "$file" in coins/*) mkdir -p "$dir/coins"; cp -r "$SITE/coins/." "$dir/coins/";; esac
+  target="$dir/mine/$file"
+  case "$file" in coins/*) target="$dir/$file";; esac
 
-  if ! python3 - "$dir/mine/$file" <<PY
+  if ! python3 - "$target" <<PY
 import sys
 p = sys.argv[1]
 s = open(p).read()
@@ -55,6 +59,20 @@ PY
   case "$suite" in
     arith|miner|chain|wallet)
       out="$(cd "$TESTS" && SUBJECT_DIR="$dir/mine" node "$suite.test.mjs" 2>&1)"; rc=$?
+      ;;
+    coins)
+      # The gallery is a page of its own that imports the miner's chain module,
+      # so it needs the site laid out around it.
+      cp -r "$SITE/coins" "$dir/coins"
+      cp "$SITE/index.html" "$dir/index.html"
+      cp "$SITE/CNAME" "$dir/CNAME"
+      port="$(pick_port)"
+      (cd "$dir" && exec python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1) &
+      srv2=$!
+      i=0
+      until curl -sf -o /dev/null "http://127.0.0.1:$port/coins/index.html" || [ "$i" -ge 40 ]; do sleep .25; i=$((i+1)); done
+      out="$(cd "$TESTS" && SUBJECT_SITE_URL="http://127.0.0.1:$port" node coins.test.cjs 2>&1)"; rc=$?
+      kill "$srv2" >/dev/null 2>&1; wait "$srv2" 2>/dev/null
       ;;
     site)
       # The site suite needs a whole site around the miner, so build the
@@ -185,8 +203,8 @@ s = s.replace("  if (bestN < 2) throw new Error(\"no two endpoints agreed — no
 
 plant "reads back to \"latest\" instead of a pinned block" chain.mjs chain \
   "and not at .latest." '
-s = s.replace("async function callAt(selector, block) {\n  return agreed(\"eth_call\", [{ to: CONTRACT, data: selector }, \"0x\" + block.toString(16)]);",
-              "async function callAt(selector, block) {\n  return agreed(\"eth_call\", [{ to: CONTRACT, data: selector }, \"latest\"]);")'
+s = s.replace("async function callAt(data, block) {\n  return agreed(\"eth_call\", [{ to: CONTRACT, data }, \"0x\" + block.toString(16)]);",
+              "async function callAt(data, block) {\n  return agreed(\"eth_call\", [{ to: CONTRACT, data }, \"latest\"]);")'
 
 plant "the head taken as the maximum" chain.mjs chain \
   "a single endpoint 100 ahead does not move the pin" '
@@ -376,6 +394,31 @@ s = s.replace("        gatePassed = false;\n        addrPassed = false;", "")'
 plant "the found block not kept across a reload" app.mjs found \
   "survives a reload of the tab" '
 s = s.replace("    sessionStorage.setItem(KEEP, JSON.stringify({ ...found, nonce: String(found.nonce) }));", "")'
+
+# --- the gallery -----------------------------------------------------------
+
+plant "a coin injected as markup instead of an image" coins/coins.mjs coins \
+  "injected into the page as markup" '
+s = s.replace("  faces.appendChild(img);",
+              "  faces.appendChild(img); faces.insertAdjacentHTML(\"beforeend\", decodeString(obv.result));")'
+
+plant "the reverse drawn from the obverse" coins/coins.mjs coins \
+  "picture changes to the reverse" '
+s = s.replace("reverse: svgDataUri(decodeString(rev.result))", "reverse: svgDataUri(decodeString(obv.result))")'
+
+plant "the coins read at latest, not at one block" coins/coins.mjs coins \
+  "pinned to one explicit block" '
+s = s.replace("    agreedCallAt(callOne(SEL.ownerOf, id), block),", "    agreedCallAt(callOne(SEL.ownerOf, id), block + 1),")'
+
+plant "the obverse recomputed on every flip" coins/coins.mjs coins \
+  "computed once per coin" '
+s = s.replace("    img.src = uris[showing];",
+              "    singleCallAt(callOne(SEL.render, id), block).then((r) => { img.src = svgDataUri(decodeString(r.result)); });")'
+
+plant "the count taken from the number of cards" coins/coins.mjs coins \
+  "count comes from the chain" '
+s = s.replace("  $(\"count\").textContent = height + \" of \" + max + \" mined\";",
+              "  $(\"count\").textContent = \"many of \" + max + \" mined\";")'
 
 # --- the site -------------------------------------------------------------
 

@@ -33,7 +33,8 @@ s.close()
 PY
 }
 
-cleanup() { [ -n "$srv" ] && kill "$srv" 2>/dev/null; }
+ssrv=""
+cleanup() { [ -n "$srv" ] && kill "$srv" 2>/dev/null; [ -n "$ssrv" ] && kill "$ssrv" 2>/dev/null; }
 trap cleanup EXIT INT TERM
 
 echo "### the arithmetic — pinned known answers, no dependency, no server"
@@ -80,6 +81,21 @@ node selftest.test.cjs || rc=1
 echo
 echo "### the found block and the controls that can destroy it"
 node found.test.cjs || rc=1
+
+# The gallery is a page of the SITE, not of the miner directory, and it imports
+# the miner's chain module by relative path — so it needs the whole site served,
+# not just mine/.
+SITE="$(cd "$APP/.." && pwd)"
+SPORT="$(pick_port)"
+(cd "$SITE" && exec python3 -m http.server "$SPORT" --bind 127.0.0.1 >/dev/null 2>&1) &
+ssrv=$!
+i=0
+until curl -sf -o /dev/null "http://127.0.0.1:$SPORT/coins/index.html" || [ "$i" -ge 40 ]; do sleep .25; i=$((i+1)); done
+
+echo
+echo "### the gallery, against real render() output from the contract"
+SUBJECT_SITE_URL="http://127.0.0.1:$SPORT" node coins.test.cjs || rc=1
+kill "$ssrv" >/dev/null 2>&1; wait "$ssrv" 2>/dev/null
 
 echo
 echo "### the page, end to end in Chrome"

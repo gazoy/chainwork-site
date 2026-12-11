@@ -1,6 +1,7 @@
 // The mining page's controller. No framework, no build step, no dependency.
 
-import { readState, readTip, noteToBytes32, noteProblem, noteBytes, bytes32ToNote } from "./chain.mjs";
+import { readState, readTip, noteToBytes32, noteProblem, noteBytes, bytes32ToNote,
+         rimText, rimBlanked } from "./chain.mjs";
 import { GpuMiner, probe } from "./miner.mjs";
 import { preimage } from "./job.mjs";
 import { keccak256Short, leq } from "./keccak-ref.mjs";
@@ -550,10 +551,29 @@ function updateNote() {
     return;
   }
   const bytes32 = noteToBytes32(text);
-  $("f-preview").className = "log";
-  $("f-preview").textContent = text === ""
-    ? "The rim will be blank."
-    : "The rim will read “" + bytes32ToNote(bytes32) + "” — " + bytes32;
+  const rim = rimText(text);
+  const blanked = rimBlanked(text);
+  const el = $("f-preview");
+
+  if (text === "") {
+    el.className = "log";
+    el.textContent = "The rim will be blank.";
+  } else if (blanked === 0) {
+    el.className = "log";
+    el.textContent = "The rim will read “" + rim + "”\nstored as " + bytes32;
+  } else {
+    // The contract keeps all 31 bytes but draws only its own allowlist, so an
+    // accent or an emoji is kept for ever and never shown. Saying "the rim
+    // will read" what was typed would be a false statement at the moment of
+    // signing, which is the one place it matters most.
+    el.className = "log err";
+    el.textContent =
+      "The rim will read “" + rim + "” — not what you typed.\n" +
+      "The contract draws only digits, letters, space and . , - ' and blanks " +
+      "everything else, so " + blanked + " byte" + (blanked === 1 ? "" : "s") +
+      " of this will be kept on chain for ever and never shown. You can submit " +
+      "it anyway; it just will not appear on the coin.\nstored as " + bytes32;
+  }
   $("f-submit").disabled = false;
 }
 

@@ -12,6 +12,13 @@ const W = (n) => "0x" + BigInt(n).toString(16).padStart(64, "0");
 const SEL = {
   tip: "0x2755cd2d", target: "0xd4b83992", height: "0x0ef26743",
   orphanCount: "0xaa3d013c", MAX: "0xd49d5181", mine: "0xe43e322c",
+  // The gallery's reads. Left out of an earlier version, which made every
+  // `SEL.render` comparison in the gallery test undefined === something and so
+  // quietly answered the wrong thing to every call.
+  render: "0xc321118c", renderReverse: "0x6383d68a", ownerOf: "0x6352211e",
+  minerOf: "0x5f9604a0", noteOf: "0xbc91f34d", epochOf: "0xa3d545f5",
+  foldOf: "0xa7f6c3e0", rotationOf: "0x47a34d30", changedOf: "0xd669819a",
+  rewardOf: "0xdaa3770c",
 };
 const HOSTS = ["ethereum-rpc.publicnode.com", "eth.drpc.org", "eth.llamarpc.com", "eth.api.onfinality.io"];
 const CONTRACT = "0xE9f069FFE7efe6f74813Cc71C3a5F91Aba8089DE";

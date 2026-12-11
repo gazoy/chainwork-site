@@ -1,0 +1,13 @@
+/* The gallery, on top of the miner's stylesheet. */
+#grid { display:grid; gap:2rem; grid-template-columns:repeat(auto-fit,minmax(20rem,1fr)); margin:2rem 0 0; }
+.coin { border:1px solid var(--line); padding:1.25rem; }
+.coin.err { border-color:rgba(226,117,106,.45); color:var(--bad); }
+.faces { background:#f2f0eb; margin:0 0 1rem; }
+.faces img { display:block; width:100%; height:auto; }
+.coin dl { grid-template-columns:8.5rem 1fr; gap:.4rem 1rem; font-size:.86rem; }
+.coin .note { margin:.9rem 0 0; font-size:.78rem; line-height:1.5; }
+.coin .row { align-items:baseline; }
+/* The miner's stylesheet breaks dd anywhere, so addresses wrap. Here most of
+   the rows are prose, and "the genesis" was coming out as "the gene sis".
+   overflow-wrap still breaks an address, which has nowhere else to break. */
+.coin dd { word-break:normal; overflow-wrap:anywhere; }
